@@ -1,0 +1,64 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+title Архитектура сетевой изоляции с NetworkPolicy
+
+actor "Пользователи" as users
+actor "Администраторы" as admins
+
+package "Namespace: app-demo" {
+    
+    component "front-end-app\n[role=front-end]" as frontend #LightBlue
+    component "back-end-api-app\n[role=back-end-api]" as backend #LightBlue
+    
+    component "admin-front-end-app\n[role=admin-front-end]" as adminfrontend #LightCoral
+    component "admin-back-end-api-app\n[role=admin-back-end-api]" as adminbackend #LightCoral
+    
+}
+
+note right of frontend
+  NetworkPolicy:
+  - allow-front-end-external
+  - Разрешён внешний доступ
+end note
+
+note right of backend
+  NetworkPolicy:
+  - allow-front-end-to-back-end
+  - Только от front-end
+end note
+
+note right of adminfrontend
+  NetworkPolicy:
+  - allow-admin-front-end-external
+  - Разрешён внешний доступ
+end note
+
+note right of adminbackend
+  NetworkPolicy:
+  - allow-admin-front-end-to-admin-back-end
+  - Только от admin-front-end
+end note
+
+note bottom of "Namespace: app-demo"
+  **deny-all-ingress**
+  Запрещён весь трафик по умолчанию
+  (явно разрешены только указанные связи)
+end note
+
+users --> frontend : ✅ HTTP/80\nРазрешено
+frontend --> backend : ✅ HTTP/80\nРазрешено
+
+admins --> adminfrontend : ✅ HTTP/80\nРазрешено
+adminfrontend --> adminbackend : ✅ HTTP/80\nРазрешено
+
+users -[#red,dashed]-> backend : ❌ Запрещено
+users -[#red,dashed]-> adminbackend : ❌ Запрещено
+admins -[#red,dashed]-> backend : ❌ Запрещено
+frontend -[#red,dashed]-> adminbackend : ❌ Запрещено
+backend -[#red,dashed]-> frontend : ❌ Запрещено
+adminfrontend -[#red,dashed]-> backend : ❌ Запрещено
+
+@enduml
+
