@@ -1,0 +1,35 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+title Диаграмма контекста: Сервисы "Умный дом" для PropDevelopment
+
+actor "Собственник\nжилья" as owner
+actor "Гость" as guest  
+actor "Курьер" as delivery
+
+package "PropDevelopment" {
+    component "Мобильное приложение\nсобственников" as mobile_app
+    component "Система услуг\nдля собственников\n(tenant-core-app)" as tenant_services
+}
+
+component "Платформа\nУмный дом\n(Партнёр)" as smart_home <<External>>
+component "Интеллектуальные\nдомофоны" as intercom <<IoT>>
+component "Интеллектуальные\nшлагбаумы" as barrier <<IoT>>
+
+owner --> mobile_app : Управляет умным домом,\nоплачивает ЖКХ\n[HTTPS]
+guest --> intercom : Звонит
+delivery --> intercom : Звонит
+
+owner --> intercom : Проходит\n[Биометрия]
+owner --> barrier : Проезжает\n[Номер авто]
+
+mobile_app --> tenant_services : Команды\n[HTTPS/REST]
+tenant_services --> smart_home : Управление устройствами\n[HTTPS/REST, OAuth 2.0]
+
+smart_home --> intercom : Управление\n[MQTT]
+smart_home --> barrier : Управление\n[MQTT]
+
+intercom --> owner : Видеозвонок,\nуведомления
+
+@enduml
